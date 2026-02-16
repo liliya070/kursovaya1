@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Мой профиль - Sound Studio{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-user-circle"></i> Мой профиль</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4"><strong>Имя пользователя:</strong></div>
+                        <div class="col-md-8">{{ user.username }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4"><strong>Email:</strong></div>
+                        <div class="col-md-8">{{ user.email|default:"Не указан" }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4"><strong>Имя:</strong></div>
+                        <div class="col-md-8">{{ user.first_name|default:"—" }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4"><strong>Фамилия:</strong></div>
+                        <div class="col-md-8">{{ user.last_name|default:"—" }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4"><strong>Дата регистрации:</strong></div>
+                        <div class="col-md-8">{{ user.date_joined|date:"d.m.Y H:i" }}</div>
+                    </div>
+                    
+                    {% if client %}
+                        <hr>
+                        <h5>Информация о клиенте:</h5>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Полное имя:</strong></div>
+                            <div class="col-md-8">{{ client.full_name }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Телефон:</strong></div>
+                            <div class="col-md-8">{{ client.phone|default:"—" }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Адрес:</strong></div>
+                            <div class="col-md-8">{{ client.address|default:"—" }}</div>
+                        </div>
+                    {% elif producer %}
+                        <hr>
+                        <h5>Информация о продюсере:</h5>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Полное имя:</strong></div>
+                            <div class="col-md-8">{{ producer.full_name }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Телефон:</strong></div>
+                            <div class="col-md-8">{{ producer.phone|default:"—" }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Специализация:</strong></div>
+                            <div class="col-md-8">{{ producer.specialization|default:"—" }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Опыт:</strong></div>
+                            <div class="col-md-8">{{ producer.experience_years }} лет</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Ставка:</strong></div>
+                            <div class="col-md-8">{{ producer.hourly_rate }} ₽/час</div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> У вас нет профиля клиента или продюсера.
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'home' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Назад
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

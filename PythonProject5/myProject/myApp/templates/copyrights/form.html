@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if action == 'create' %}Добавить авторское право{% else %}Редактировать авторское право{% endif %} - Sound Studio
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary">
+                    <h4 class="mb-0 text-white">
+                        {% if action == 'create' %}Добавить авторское право{% else %}Редактировать авторское право{% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="client_id" class="form-label">Клиент <span class="text-danger">*</span></label>
+                                <select class="form-select" id="client_id" name="client_id" required>
+                                    <option value="">Выберите клиента</option>
+                                    {% for client in clients %}
+                                        <option value="{{ client.id }}" {% if copyright and copyright.client_id == client.id %}selected{% endif %}>
+                                            {{ client.full_name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="registration_number" class="form-label">Номер регистрации <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="registration_number" name="registration_number"
+                                       value="{{ copyright.registration_number|default:'' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="registration_date" class="form-label">Дата регистрации <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="registration_date" name="registration_date"
+                                       value="{{ copyright.registration_date|date:'Y-m-d'|default:'' }}" required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="expiration_date" class="form-label">Дата истечения <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="expiration_date" name="expiration_date"
+                                       value="{{ copyright.expiration_date|date:'Y-m-d'|default:'' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="status" class="form-label">Статус <span class="text-danger">*</span></label>
+                                <select class="form-select" id="status" name="status" required>
+                                    <option value="">Выберите статус</option>
+                                    <option value="Активно" {% if copyright and copyright.status == 'Активно' %}selected{% endif %}>Активно</option>
+                                    <option value="Истекло" {% if copyright and copyright.status == 'Истекло' %}selected{% endif %}>Истекло</option>
+                                    <option value="Приостановлено" {% if copyright and copyright.status == 'Приостановлено' %}selected{% endif %}>Приостановлено</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-success">
+                                {% if action == 'create' %}Добавить{% else %}Сохранить{% endif %}
+                            </button>
+                            <a href="{% url 'copyright_list' %}" class="btn btn-secondary">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

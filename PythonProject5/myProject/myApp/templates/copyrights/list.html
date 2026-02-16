@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% load humanize %}
+
+{% block title %}Авторские права{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Авторские права</h1>
+        <a href="{% url 'copyright_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Добавить авторское право
+        </a>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Поиск и фильтрация</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="q" class="form-label">Поиск</label>
+                    <input type="text" class="form-control" id="q" name="q" value="{{ query }}" placeholder="Номер, клиент">
+                </div>
+                <div class="col-md-2">
+                    <label for="status" class="form-label">Статус</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">Все статусы</option>
+                        {% for status_value, status_display in status_choices %}
+                        <option value="{{ status_value }}" {% if status == status_value %}selected{% endif %}>{{ status_display }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="expired_filter" class="form-label">Срок действия</label>
+                    <select class="form-select" id="expired_filter" name="expired_filter">
+                        <option value="">Все</option>
+                        <option value="yes" {% if expired_filter == 'yes' %}selected{% endif %}>Истекшие</option>
+                        <option value="no" {% if expired_filter == 'no' %}selected{% endif %}>Действующие</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Применить
+                    </button>
+                </div>
+                {% if query or status or expired_filter %}
+                <div class="col-md-1 d-flex align-items-end">
+                    <a href="{% url 'copyright_list' %}" class="btn btn-secondary w-100">
+                        <i class="fas fa-times"></i> Сбросить
+                    </a>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    {% if copyrights %}
+    <div class="card">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Найдено: {{ copyrights.count }} записей</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Номер регистрации</th>
+                            <th>Клиент</th>
+                            <th>Дата регистрации</th>
+                            <th>Истекает</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for copyright in copyrights %}
+                        <tr>
+                            <td>{{ copyright.id }}</td>
+                            <td>{{ copyright.registration_number }}</td>
+                            <td>{{ copyright.client.full_name|default:"—" }}</td>
+                            <td>{{ copyright.registration_date }}</td>
+                            <td>
+                                {% if copyright.expiration_date and copyright.expiration_date < today %}
+                                <span class="text-danger"><strong>{{ copyright.expiration_date }}</strong></span>
+                                {% else %}
+                                {{ copyright.expiration_date|default:"—" }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if copyright.status == 'Активно' %}
+                                <span class="badge bg-success">{{ copyright.status }}</span>
+                                {% elif copyright.status == 'Истекло' %}
+                                <span class="badge bg-danger">{{ copyright.status }}</span>
+                                {% elif copyright.status == 'Приостановлено' %}
+                                <span class="badge bg-warning text-dark">{{ copyright.status }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ copyright.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'copyright_edit' copyright.id %}" class="btn btn-sm btn-warning" title="Редактировать">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'copyright_delete' copyright.id %}" class="btn btn-sm btn-danger" title="Удалить">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle fa-2x mb-3"></i>
+        <h4>Авторские права не найдены</h4>
+        <p class="mb-0">Добавьте первую запись, чтобы начать работу.</p>
+        <a href="{% url 'copyright_create' %}" class="btn btn-primary mt-3">
+            <i class="fas fa-plus"></i> Добавить авторское право
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

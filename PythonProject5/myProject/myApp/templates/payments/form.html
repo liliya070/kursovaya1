@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if action == 'create' %}Добавить платеж{% else %}Редактировать платеж{% endif %} - Sound Studio
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary">
+                    <h4 class="mb-0 text-white">
+                        {% if action == 'create' %}Добавить платеж{% else %}Редактировать платеж{% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="client_id" class="form-label">Клиент <span class="text-danger">*</span></label>
+                                <select class="form-select" id="client_id" name="client_id" required>
+                                    <option value="">Выберите клиента</option>
+                                    {% for client in clients %}
+                                        <option value="{{ client.id }}" {% if payment and payment.client_id == client.id %}selected{% endif %}>
+                                            {{ client.full_name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="session_id" class="form-label">Сессия <span class="text-danger">*</span></label>
+                                <select class="form-select" id="session_id" name="session_id" required>
+                                    <option value="">Выберите сессию</option>
+                                    {% for session in sessions %}
+                                        <option value="{{ session.id }}" {% if payment and payment.session_id == session.id %}selected{% endif %}>
+                                            {{ session.client.full_name }} - {{ session.session_date }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="amount" class="form-label">Сумма <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="amount" name="amount"
+                                       value="{{ payment.amount|default:'' }}" step="0.01" min="0" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="payment_date" class="form-label">Дата платежа <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="payment_date" name="payment_date"
+                                       value="{{ payment.payment_date|date:'Y-m-d'|default:'' }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="payment_method" class="form-label">Метод оплаты <span class="text-danger">*</span></label>
+                                <select class="form-select" id="payment_method" name="payment_method" required>
+                                    <option value="">Выберите метод оплаты</option>
+                                    <option value="Банковская карта">Банковская карта</option>
+                                    <option value="Наличные">Наличные</option>
+                                    <option value="Безналичный расчет">Безналичный расчет</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Статус <span class="text-danger">*</span></label>
+                            <select class="form-select" id="status" name="status" required>
+                                <option value="">Выберите статус</option>
+                                {% for status_value, status_display in status_choices %}
+                                    <option value="{{ status_value }}" {% if payment and payment.status == status_value %}selected{% endif %}>
+                                        {{ status_display }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-success">
+                                {% if action == 'create' %}Добавить{% else %}Сохранить{% endif %}
+                            </button>
+                            <a href="{% url 'payment_list' %}" class="btn btn-secondary">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

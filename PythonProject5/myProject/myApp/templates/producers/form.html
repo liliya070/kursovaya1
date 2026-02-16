@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if action == 'create' %}Добавить продюсера{% else %}Редактировать продюсера{% endif %} - Sound Studio
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-{{ action|default:'primary' }}">
+                <h4 class="mb-0 text-white">
+                    {% if action == 'create' %}Добавить продюсера{% else %}Редактировать продюсера{% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="full_name" class="form-label">ФИО <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" 
+                                   value="{{ producer.full_name|default:'' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="specialization" class="form-label">Специализация</label>
+                            <input type="text" class="form-control" id="specialization" name="specialization" 
+                                   value="{{ producer.specialization|default:'' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="experience_years" class="form-label">Опыт (лет)</label>
+                            <input type="number" class="form-control" id="experience_years" name="experience_years" 
+                                   value="{{ producer.experience_years|default:0 }}" min="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="hourly_rate" class="form-label">Почасовая ставка (₽)</label>
+                            <input type="number" class="form-control" id="hourly_rate" name="hourly_rate" 
+                                   value="{{ producer.hourly_rate|default:0 }}" step="0.01" min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-success">
+                            {% if action == 'create' %}Добавить{% else %}Сохранить{% endif %}
+                        </button>
+                        <a href="{% url 'producer_list' %}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

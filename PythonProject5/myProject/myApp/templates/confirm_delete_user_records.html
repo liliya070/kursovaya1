@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Подтверждение удаления записей - Sound Studio{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Внимание!</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5><i class="fas fa-trash-alt"></i> Удаление всех записей пользователя</h5>
+                        <p class="mb-0">
+                            Вы собираетесь удалить <strong>все записи</strong> пользователя <strong>"{{ user.username }}"</strong>.
+                        </p>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> Будут удалены:</h6>
+                        <ul class="mb-0">
+                            <li>Все клиенты пользователя</li>
+                            <li>Все продюсеры пользователя</li>
+                            <li>Все сессии записи</li>
+                            <li>Все треки</li>
+                            <li>Все платежи</li>
+                            <li>Все авторские права</li>
+                        </ul>
+                        <p class="mt-2 mb-0"><strong>Сам пользователь останется в системе.</strong></p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-trash"></i> Удалить все записи
+                            </button>
+                            <a href="{% url 'admin_panel' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Отмена
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

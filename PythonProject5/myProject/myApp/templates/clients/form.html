@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if action == 'create' %}Добавить клиента{% else %}Редактировать клиента{% endif %} - Sound Studio
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-{{ action|default:'primary' }}">
+                <h4 class="mb-0 text-white">
+                    {% if action == 'create' %}Добавить клиента{% else %}Редактировать клиента{% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="full_name" class="form-label">ФИО <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" 
+                                   value="{{ client.full_name|default:'' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   value="{{ client.email|default:'' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label">Телефон</label>
+                            <input type="text" class="form-control" id="phone" name="phone" 
+                                   value="{{ client.phone|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="registration_date" class="form-label">Дата регистрации <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="registration_date" name="registration_date" 
+                                   value="{{ client.registration_date|date:'Y-m-d'|default:'' }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-success">
+                            {% if action == 'create' %}Добавить{% else %}Сохранить{% endif %}
+                        </button>
+                        <a href="{% url 'client_list' %}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

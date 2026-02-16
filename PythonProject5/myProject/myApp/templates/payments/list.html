@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Список платежей{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Платежи</h1>
+        <a href="{% url 'payment_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Добавить платеж
+        </a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Общая сумма</h5>
+                    <h2 class="card-text">{{ total_amount|intcomma }} ₽</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Оплачено</h5>
+                    <h2 class="card-text">{{ paid_amount|intcomma }} ₽</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Поиск и фильтрация</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="q" class="form-label">Поиск</label>
+                    <input type="text" class="form-control" id="q" name="q" value="{{ query }}" placeholder="Клиент, метод оплаты">
+                </div>
+                <div class="col-md-2">
+                    <label for="start_date" class="form-label">С даты</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" value="{{ start_date }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="end_date" class="form-label">По дату</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date" value="{{ end_date }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="status" class="form-label">Статус</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">Все статусы</option>
+                        {% for status_value, status_display in status_choices %}
+                        <option value="{{ status_value }}" {% if status == status_value %}selected{% endif %}>{{ status_display }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Применить
+                    </button>
+                </div>
+                {% if query or start_date or end_date or status %}
+                <div class="col-md-1 d-flex align-items-end">
+                    <a href="{% url 'payment_list' %}" class="btn btn-secondary w-100">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    {% if payments %}
+    <div class="card">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Найдено: {{ payments.count }} платежей</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Дата</th>
+                            <th>Клиент</th>
+                            <th>Сессия</th>
+                            <th>Сумма</th>
+                            <th>Метод оплаты</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr>
+                            <td>{{ payment.id }}</td>
+                            <td>{{ payment.payment_date }}</td>
+                            <td>{{ payment.client.full_name }}</td>
+                            <td>{{ payment.session.id }}</td>
+                            <td><strong>{{ payment.amount|intcomma }} ₽</strong></td>
+                            <td>{{ payment.payment_method }}</td>
+                            <td>
+                                {% if payment.status == 'Ожидает оплаты' %}
+                                <span class="badge bg-warning text-dark">{{ payment.status }}</span>
+                                {% elif payment.status == 'Оплачено' %}
+                                <span class="badge bg-success">{{ payment.status }}</span>
+                                {% elif payment.status == 'Отменено' %}
+                                <span class="badge bg-danger">{{ payment.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'payment_edit' payment.id %}" class="btn btn-sm btn-warning" title="Редактировать">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'payment_delete' payment.id %}" class="btn btn-sm btn-danger" title="Удалить">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle fa-2x mb-3"></i>
+        <h4>Платежи не найдены</h4>
+        <p class="mb-0">Добавьте первый платеж, чтобы начать работу.</p>
+        <a href="{% url 'payment_create' %}" class="btn btn-primary mt-3">
+            <i class="fas fa-plus"></i> Добавить платеж
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
